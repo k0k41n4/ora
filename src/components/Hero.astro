@@ -1,0 +1,90 @@
+---
+---
+
+<div class="w-full max-w-xl text-center space-y-6 sm:space-y-8 bg-purple-950/40 p-4 sm:p-8 md:p-10 rounded-2xl sm:rounded-3xl border border-purple-500/20 backdrop-blur-md shadow-[0_0_50px_rgba(18,10,42,0.8)] mx-auto my-2 sm:my-4">
+  <div class="space-y-2 sm:space-y-3">
+    <span class="inline-block px-3.5 py-1 sm:px-4 sm:py-1.5 rounded-full bg-purple-900/50 border border-pink-300/30 text-pink-300 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase shadow-[0_0_15px_rgba(244,114,182,0.2)]">
+      ✦ Pengalaman Spiritual Mistis ✦
+    </span>
+    <h1 class="text-2xl sm:text-4xl md:text-5xl font-black font-serif tracking-tight bg-gradient-to-r from-amber-100 via-pink-200 to-amber-300 bg-clip-text text-transparent leading-tight">
+      UNGKAP TAKDIRMU
+    </h1>
+    <p class="text-purple-200/70 text-xs sm:text-sm max-w-md mx-auto leading-relaxed px-2">
+      Tarik 3 Kartu Suci Tarot (Masa Lalu, Masa Kini, &amp; Masa Depan). Buka petunjuk spiritual mendalam bersama kecerdasan Gemini AI.
+    </p>
+  </div>
+
+  <!-- Tumpukan 3 Kartu Interaktif -->
+  <div class="flex justify-center items-center -space-x-5 sm:-space-x-8 py-2">
+    <div class="w-16 h-28 sm:w-24 sm:h-40 bg-[#0d0722] border-2 border-purple-500/30 rounded-xl shadow-lg -rotate-12 transform hover:rotate-0 transition duration-300 flex items-center justify-center">
+      <span class="text-purple-400/40 text-base sm:text-lg">✦</span>
+    </div>
+    <div class="w-16 h-28 sm:w-24 sm:h-40 bg-[#0d0722] border-2 border-amber-300 rounded-xl shadow-[0_0_25px_rgba(251,191,36,0.3)] z-10 scale-105 flex items-center justify-center">
+      <span class="text-amber-200 font-serif font-extrabold text-xl sm:text-2xl">TO</span>
+    </div>
+    <div class="w-16 h-28 sm:w-24 sm:h-40 bg-[#0d0722] border-2 border-purple-500/30 rounded-xl shadow-lg rotate-12 transform hover:rotate-0 transition duration-300 flex items-center justify-center">
+      <span class="text-purple-400/40 text-base sm:text-lg">✦</span>
+    </div>
+  </div>
+
+  <!-- Price Box -->
+  <div class="border-y border-purple-500/20 py-3.5 sm:py-4 flex justify-between items-center px-4 sm:px-8 bg-[#090417]/60 rounded-xl sm:rounded-2xl">
+    <div class="text-left">
+      <h2 class="text-xs sm:text-sm font-bold text-amber-200 uppercase tracking-wider font-serif">
+        Ramalan Tarot 3 Kartu
+      </h2>
+      <p class="text-[10px] sm:text-xs text-purple-300/60">Tebaran Masa Lalu, Kini, &amp; Masa Depan</p>
+    </div>
+    <div class="text-right">
+      <p class="text-base sm:text-lg font-black font-serif text-amber-200">Rp 10.000</p>
+      <p class="text-[10px] sm:text-xs text-purple-300/60">via QRIS · Instan</p>
+    </div>
+  </div>
+
+  <!-- Main CTA -->
+  <div class="pt-1 sm:pt-2">
+    <button
+      id="open-qris-modal-btn"
+      type="button"
+      class="w-full py-3.5 sm:py-4 px-4 sm:px-6 bg-gradient-to-r from-purple-600 via-pink-500 to-amber-400 hover:from-purple-500 hover:to-amber-300 text-slate-950 font-black font-serif rounded-xl shadow-lg shadow-purple-900/40 transition-all duration-300 hover:scale-[1.02] active:scale-95 flex items-center justify-center gap-2 cursor-pointer text-xs sm:text-sm"
+    >
+      <span>✨</span>
+      <span>BUKA RAMALAN 3 KARTU SAYA</span>
+    </button>
+    <p class="text-[10px] sm:text-[11px] text-purple-300/50 mt-2">
+      Didukung Gemini AI · Pembayaran QRIS Aman &amp; Otomatis
+    </p>
+  </div>
+
+  <!-- Daily Free Banner -->
+  <a
+    href="/daily"
+    class="group block p-3 sm:p-3.5 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-purple-500/20 border border-amber-300/40 hover:border-amber-300 transition-all duration-300 shadow-[0_0_20px_rgba(251,191,36,0.15)] hover:scale-[1.02]"
+  >
+    <div class="flex items-center justify-between px-1 sm:px-2">
+      <div class="flex items-center gap-2.5 sm:gap-3 text-left">
+        <span class="text-xl sm:text-2xl animate-bounce">🔮</span>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <span class="text-xs sm:text-sm font-serif font-bold text-amber-200">Petunjuk Tarot Harian</span>
+            <span class="text-[9px] bg-amber-400/20 text-amber-300 border border-amber-300/40 px-1.5 py-0.5 rounded font-mono font-bold">GRATIS</span>
+          </div>
+          <p class="text-[10px] sm:text-xs text-purple-200/80">Pilih 1 kartu untuk peruntunganmu hari ini!</p>
+        </div>
+      </div>
+      <span class="text-amber-200 text-xs sm:text-sm font-bold group-hover:translate-x-1 transition-transform font-mono">
+        Tarik →
+      </span>
+    </div>
+  </a>
+</div>
+
+<script>
+  document.getElementById("open-qris-modal-btn")?.addEventListener("click", () => {
+    const modal = document.getElementById("qris-modal");
+    if (modal) {
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+  });
+</script>

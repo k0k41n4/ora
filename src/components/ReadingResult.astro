@@ -1,0 +1,92 @@
+---
+---
+
+<div id="reading-result-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 overflow-y-auto">
+  <div class="min-h-screen flex flex-col items-center justify-start py-6 sm:py-10 px-3 sm:px-4">
+    <div class="w-full max-w-2xl space-y-5 sm:space-y-6">
+      <div class="text-center space-y-1 sm:space-y-2">
+        <span class="inline-block px-3.5 py-1 rounded-full bg-green-900/40 border border-green-400/30 text-green-300 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase">
+          ✦ Pembayaran Diterima ✦
+        </span>
+        <h2 class="text-xl sm:text-3xl font-serif font-black text-amber-200">RAMALAN ORACLE KAMU</h2>
+      </div>
+
+      <div id="reading-cards-display" class="grid grid-cols-3 gap-2 sm:gap-4"></div>
+
+      <div id="reading-ai-output" class="prose-oracle bg-[#090417]/80 border border-purple-500/20 p-4 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 shadow-inner">
+        <div class="flex items-center justify-center space-x-2 py-6">
+          <div class="w-5 h-5 border-2 border-amber-300 border-t-transparent rounded-full animate-spin"></div>
+          <span class="text-xs sm:text-sm text-purple-300/80">Menghubungkan energi semesta &amp; menguraikan takdir...</span>
+        </div>
+      </div>
+
+      <button
+        id="restart-oracle-btn"
+        type="button"
+        class="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-300 via-pink-300 to-amber-400 text-slate-950 font-serif font-black text-xs sm:text-sm hover:scale-[1.02] active:scale-95 transition shadow-[0_0_30px_rgba(251,191,36,0.4)] cursor-pointer"
+      >
+        ✨ Ambil Ramalan Baru
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const modal = document.getElementById("reading-result-modal");
+  const cardsContainer = document.getElementById("reading-cards-display");
+  const outputEl = document.getElementById("reading-ai-output");
+
+  let hasCelebrated = false;
+
+  window.addEventListener("oracle:result", (e: Event) => {
+    const { cards, html } = (e as CustomEvent<{
+      cards: { name: string; img: string; imgWebp?: string; isReversed?: boolean }[];
+      html: string;
+    }>).detail;
+
+    if (!modal || !cardsContainer || !outputEl) return;
+
+    const labels = ["Masa Lalu", "Masa Kini", "Masa Depan"];
+    cardsContainer.innerHTML = cards
+      .map((card, i) => {
+        const webpFile = card.imgWebp || card.img.replace(/\.(jpg|jpeg|png)$/i, ".webp");
+        return `
+        <div class="flex flex-col items-center space-y-1 sm:space-y-2">
+          <p class="text-[9px] sm:text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider">${labels[i] || "Kartu"}</p>
+          <div class="w-full aspect-[2/3] bg-slate-950 border border-amber-300/60 rounded-lg sm:rounded-xl overflow-hidden shadow-md">
+            <img
+              src="/cards/${webpFile}"
+              alt="${card.name}"
+              onerror="this.onerror=null;this.src='/cards/${card.img}';"
+              class="w-full h-full object-contain p-0.5 sm:p-1 ${card.isReversed ? "rotate-180" : ""}"
+            />
+          </div>
+          <p class="text-[9px] sm:text-[10px] text-purple-200/80 text-center font-medium leading-tight px-0.5">
+            ${card.name}${card.isReversed ? ' <span class="text-pink-300">(Terbalik)</span>' : ""}
+          </p>
+        </div>`;
+      })
+      .join("");
+
+    outputEl.innerHTML = html;
+    modal.classList.remove("hidden");
+
+    const isLoading = html.includes("animate-spin");
+    if (!isLoading && !hasCelebrated) {
+      hasCelebrated = true;
+      const w = window as unknown as { confetti?: (opts: object) => void };
+      if (typeof w.confetti === "function") {
+        w.confetti({
+          particleCount: 80,
+          spread: 90,
+          origin: { y: 0.5 },
+          colors: ["#fef3c7", "#f472b6", "#c084fc"],
+        });
+      }
+    }
+  });
+
+  document.getElementById("restart-oracle-btn")?.addEventListener("click", () => {
+    window.location.href = "/";
+  });
+</script>

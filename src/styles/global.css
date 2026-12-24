@@ -1,0 +1,40 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Quicksand:wght@400;500;600;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Quicksand", sans-serif;
+  --font-serif: "Cinzel Decorative", serif;
+}
+
+body {
+  font-family: "Quicksand", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1, h2, h3, .font-serif {
+  font-family: "Cinzel Decorative", serif;
+}
+
+.perspective-1000 { perspective: 1000px; }
+.transform-style-3d { transform-style: preserve-3d; }
+.backface-hidden { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.rotate-y-180 { transform: rotateY(180deg); }
+.is-flipped { transform: rotateY(180deg) !important; }
+.reveal-text { opacity: 1 !important; pointer-events: auto !important; transform: scale(1) !important; }
+
+.prose-oracle h3 {
+  font-family: "Cinzel Decorative", serif;
+  color: #fde68a;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.05rem;
+}
+.prose-oracle p {
+  color: rgba(233, 213, 255, 0.92);
+  line-height: 1.8;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+}
+.prose-oracle strong { color: #f9a8d4; }
+.prose-oracle em { color: #c4b5fd; font-style: italic; }
+.prose-oracle hr { border-color: rgba(139, 92, 246, 0.25); margin: 1.25rem 0; }
