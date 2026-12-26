@@ -34,7 +34,7 @@
         type="button"
         class="w-full py-3 sm:py-3.5 bg-gradient-to-r from-amber-300 via-pink-300 to-amber-400 text-slate-950 font-black font-serif rounded-xl hover:scale-[1.02] active:scale-95 transition shadow-[0_0_20px_rgba(251,191,36,0.3)] cursor-pointer text-xs sm:text-sm"
       >
-        Lanjut ke Pembayaran QRIS →
+        Siapkan Bacaan &amp; Lanjut →
       </button>
 
       <button
@@ -48,15 +48,42 @@
   </div>
 </div>
 
+<!-- Modal 1.5: Animasi Afirmasi (Generate-First) -->
+<div id="affirmation-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-4">
+  <div class="min-h-full flex items-center justify-center py-6">
+    <div class="bg-[#0d0722] border border-amber-300/25 rounded-2xl sm:rounded-3xl p-8 w-[92vw] max-w-sm text-center space-y-5 shadow-2xl">
+      <div class="relative mx-auto w-16 h-16 flex items-center justify-center">
+        <div class="absolute inset-0 rounded-full bg-amber-300/20 animate-ping"></div>
+        <div class="relative w-12 h-12 rounded-full border-2 border-amber-300 border-t-transparent animate-spin"></div>
+        <span class="absolute text-lg">✦</span>
+      </div>
+      <div class="space-y-2">
+        <p id="affirmation-text" class="text-sm sm:text-base font-serif text-amber-200 transition-opacity duration-500">
+          Menyelaraskan energimu...
+        </p>
+        <p class="text-[11px] text-purple-300/60 leading-relaxed">
+          Bacaanmu sedang disusun terlebih dahulu. Pembayaran QRIS hanya muncul jika pesan sudah siap.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
 <!-- Modal 2: Tampilan QRIS -->
 <div id="qr-display-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-4">
   <div class="min-h-full flex items-center justify-center py-6">
     <div class="bg-[#0d0722] border border-amber-300/30 rounded-2xl sm:rounded-3xl p-5 sm:p-6 w-[94vw] max-w-sm space-y-4 sm:space-y-5 shadow-2xl text-center">
       <div class="space-y-1">
-        <h3 class="text-base sm:text-lg font-serif font-bold text-amber-200">Pindai QRIS untuk Membayar</h3>
+        <h3 class="text-base sm:text-lg font-serif font-bold text-amber-200">✨ Bacaanmu Sudah Siap!</h3>
         <p class="text-[11px] sm:text-xs text-purple-200/70 leading-relaxed px-1">
-          Buka aplikasi m-Banking atau e-Wallet apa saja (GoPay, OVO, Dana, ShopeePay, BCA, dll) lalu scan kode di bawah ini.
+          Pindai QRIS untuk membuka pesan lengkapnya secara instan.
         </p>
+      </div>
+
+      <!-- Teaser 1 Kalimat (Bukti bacaan sudah jadi) -->
+      <div id="qr-teaser-box" class="hidden bg-[#090417]/90 border border-amber-300/20 rounded-xl px-3 py-2.5 text-left">
+        <p class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold mb-1">Cuplikan Pesan</p>
+        <p id="qr-teaser-text" class="text-[11px] text-purple-200/80 italic leading-relaxed line-clamp-2"></p>
       </div>
 
       <div id="qr-code-container" class="w-48 h-48 sm:w-52 sm:h-52 mx-auto bg-white rounded-2xl flex items-center justify-center p-2 shadow-inner relative group">
@@ -120,19 +147,51 @@
   let selectedCards: any[] = [];
   let countdownInterval: number | undefined;
   let pollingInterval: number | undefined;
+  let affirmationInterval: number | undefined;
 
   const qModal = document.getElementById("qris-modal");
+  const affModal = document.getElementById("affirmation-modal");
+  const affText = document.getElementById("affirmation-text");
   const qrModal = document.getElementById("qr-display-modal");
   const countdownEl = document.getElementById("qr-countdown");
   const qrImg = document.getElementById("qr-code-img") as HTMLImageElement | null;
   const qrPlaceholder = document.getElementById("qr-placeholder");
   const qrStatus = document.getElementById("qr-status");
   const qrAmountDisplay = document.getElementById("qr-amount-display");
+  const qrTeaserBox = document.getElementById("qr-teaser-box");
+  const qrTeaserText = document.getElementById("qr-teaser-text");
   const generateBtn = document.getElementById("generate-qris-btn") as HTMLButtonElement | null;
   const confirmBtn = document.getElementById("confirm-pay-btn") as HTMLButtonElement | null;
 
-  function generateOrderId() {
-    return "TO-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8).toUpperCase();
+  const affirmations = [
+    "Menyelaraskan energimu...",
+    "Menarik 3 kartu takdir...",
+    "Membaca simbol masa lalu, kini, dan depan...",
+    "Menyusun pesan khusus untukmu...",
+  ];
+
+  function startAffirmation() {
+    let idx = 0;
+    if (affText) affText.textContent = affirmations[0];
+    affModal?.classList.remove("hidden");
+    affModal?.classList.add("flex");
+    if (affirmationInterval) clearInterval(affirmationInterval);
+    affirmationInterval = window.setInterval(() => {
+      idx = (idx + 1) % affirmations.length;
+      if (affText) {
+        affText.style.opacity = "0";
+        setTimeout(() => {
+          affText.textContent = affirmations[idx];
+          affText.style.opacity = "1";
+        }, 250);
+      }
+    }, 2200);
+  }
+
+  function stopAffirmation() {
+    if (affirmationInterval) clearInterval(affirmationInterval);
+    affModal?.classList.add("hidden");
+    affModal?.classList.remove("flex");
   }
 
   function clearTimers() {
@@ -174,12 +233,11 @@
     qrModal?.classList.add("hidden");
     qrModal?.classList.remove("flex");
 
-    // Buka modal hasil dengan indikator loading
     window.dispatchEvent(
       new CustomEvent("oracle:result", {
         detail: {
           cards: selectedCards,
-          html: `<div class="flex items-center justify-center space-x-2 py-6"><div class="w-5 h-5 border-2 border-amber-300 border-t-transparent rounded-full animate-spin"></div><span class="text-xs sm:text-sm text-purple-300/80">Menghubungkan energi semesta &amp; menguraikan takdir...</span></div>`,
+          html: `<div class="flex items-center justify-center space-x-2 py-6"><div class="w-5 h-5 border-2 border-amber-300 border-t-transparent rounded-full animate-spin"></div><span class="text-xs sm:text-sm text-purple-300/80">Membuka pesan lengkapmu...</span></div>`,
         },
       })
     );
@@ -197,6 +255,20 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal memuat ramalan.");
+
+      // Simpan sesi ke localStorage agar tidak hilang saat refresh
+      try {
+        localStorage.setItem(
+          "tiny_oracle_last_session",
+          JSON.stringify({
+            orderId: activeOrderId,
+            cards: selectedCards,
+            html: data.html,
+            question,
+            timestamp: Date.now(),
+          })
+        );
+      } catch (_) {}
 
       window.dispatchEvent(
         new CustomEvent("oracle:result", {
@@ -221,22 +293,39 @@
     qModal?.classList.remove("flex");
   });
 
-  // Generate QRIS ke ora-serv (Fintar.id)
+  // Alur Baru: Prepare (Generate-First) -> Jika sukses baru buat QRIS!
   generateBtn?.addEventListener("click", async () => {
     const q = (document.getElementById("user-question") as HTMLTextAreaElement)?.value.trim() || "";
     const question = q || "Tebaran Masa Lalu, Masa Kini, & Masa Depan";
     sessionStorage.setItem("oracle_question", question);
 
     generateBtn.disabled = true;
-    generateBtn.textContent = "🔮 Menyiapkan QRIS...";
-    activeOrderId = generateOrderId();
+    qModal?.classList.add("hidden");
+    qModal?.classList.remove("flex");
+    startAffirmation();
 
     try {
-      // 1. Acak 3 kartu dari backend
-      const cardsRes = await fetch(`${API_BASE}/reading/cards`);
-      if (cardsRes.ok) selectedCards = await cardsRes.json();
+      // 1. Acak 3 kartu & generate bacaan duluan via /api/reading/prepare
+      const prepRes = await fetch(`${API_BASE}/api/reading/prepare`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ question }),
+      });
+      const prepData = await prepRes.json();
+      if (!prepRes.ok) {
+        throw new Error(prepData.detail || prepData.error || "Energi semesta sedang padat. Silakan coba lagi.");
+      }
 
-      // 2. Buat transaksi QRIS Fintar.id lewat backend
+      activeOrderId = prepData.orderId;
+      activeTrackingId = prepData.historyId || prepData.orderId;
+      selectedCards = prepData.cards || [];
+
+      if (prepData.teaser && qrTeaserBox && qrTeaserText) {
+        qrTeaserText.textContent = prepData.teaser;
+        qrTeaserBox.classList.remove("hidden");
+      }
+
+      // 2. Bacaan SUDAH AMAN di KV -> sekarang baru buat QRIS Fintar.id
       const res = await fetch(`${API_BASE}/api/payment/generate-qris`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -249,8 +338,6 @@
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal membuat QRIS.");
-
-      activeTrackingId = data.historyId || activeOrderId;
 
       // 3. Render qrString EMV jadi gambar QR tajam
       if (data.qrString && qrImg) {
@@ -272,8 +359,7 @@
         qrStatus.textContent = "Menunggu pembayaran terdeteksi otomatis...";
       }
 
-      qModal?.classList.add("hidden");
-      qModal?.classList.remove("flex");
+      stopAffirmation();
       qrModal?.classList.remove("hidden");
       qrModal?.classList.add("flex");
 
@@ -283,10 +369,12 @@
       startCountdown(secondsLeft);
       if (activeTrackingId) startPolling(activeTrackingId, question);
     } catch (err: any) {
-      alert("Gagal membuat QRIS: " + (err?.message || "Coba lagi."));
+      stopAffirmation();
+      qModal?.classList.remove("hidden");
+      qModal?.classList.add("flex");
+      alert("Gagal menyiapkan bacaan: " + (err?.message || "Coba lagi sebentar ya."));
     } finally {
       generateBtn.disabled = false;
-      generateBtn.textContent = "Lanjut ke Pembayaran QRIS →";
     }
   });
 
