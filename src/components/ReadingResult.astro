@@ -38,7 +38,7 @@
   </div>
 </div>
 
-<style>
+<style is:global>
   .tarot-card-scene {
     perspective: 1000px;
   }
@@ -47,6 +47,7 @@
     width: 100%;
     height: 100%;
     transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
     transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
     cursor: pointer;
   }
@@ -61,8 +62,13 @@
     border-radius: 0.75rem;
     overflow: hidden;
   }
+  .tarot-card-back {
+    transform: rotateY(0deg);
+    z-index: 2;
+  }
   .tarot-card-front {
     transform: rotateY(180deg);
+    z-index: 1;
   }
   .oracle-reveal {
     animation: oracleFadeUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
@@ -125,7 +131,6 @@
     const labels = ["Masa Lalu", "Masa Kini", "Masa Depan"];
     const isLoading = html.includes("animate-spin");
 
-    // Jika sedang loading dari QrisModal, biarkan spinner tampil sebentar
     if (isLoading) {
       outputEl.innerHTML = html;
       outputEl.classList.remove("hidden");
@@ -135,14 +140,12 @@
       return;
     }
 
-    // Jika autoFlip (dari localStorage saat refresh), langsung buka semua
     if (autoFlip) {
       outputEl.innerHTML = html;
       outputEl.classList.remove("hidden");
       restartBtn?.classList.remove("hidden");
       flipHint?.classList.add("hidden");
     } else {
-      // Sembunyikan bacaan & tombol sampai SEMUA kartu diketuk
       outputEl.classList.add("hidden");
       restartBtn?.classList.add("hidden");
       if (flipHint) {
@@ -159,13 +162,13 @@
           <p class="text-[9px] sm:text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider">${labels[i] || "Kartu"}</p>
           <div class="tarot-card-scene w-full aspect-[2/3]">
             <div class="tarot-card-inner ${autoFlip ? "is-flipped" : ""}" data-card-index="${i}">
-              <!-- Belakang Kartu -->
-              <div class="tarot-card-face bg-gradient-to-br from-[#1b0e3d] via-[#0d0722] to-[#1e1042] border border-amber-300/40 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.15)] hover:border-amber-300/80 transition">
-                <span class="text-xl sm:text-2xl text-amber-300/80 animate-pulse">✦</span>
-                <span class="text-[8px] sm:text-[9px] font-mono text-purple-300/60 mt-1 tracking-widest uppercase">Ketuk</span>
+              <!-- Belakang Kartu (Tertutup Rapat) -->
+              <div class="tarot-card-face tarot-card-back bg-gradient-to-br from-[#1b0e3d] via-[#0d0722] to-[#1e1042] border border-amber-300/50 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.2)] hover:border-amber-300 transition">
+                <span class="text-xl sm:text-2xl text-amber-300/90 animate-pulse">✦</span>
+                <span class="text-[8px] sm:text-[9px] font-mono text-purple-200/70 mt-1 tracking-widest uppercase">Ketuk</span>
               </div>
-              <!-- Depan Kartu -->
-              <div class="tarot-card-face tarot-card-front bg-slate-950 border border-amber-300/70 shadow-md">
+              <!-- Depan Kartu (Surprise setelah diketuk) -->
+              <div class="tarot-card-face tarot-card-front bg-slate-950 border border-amber-300/80 shadow-lg">
                 <img
                   src="/cards/${webpFile}"
                   alt="${card.name}"
@@ -204,7 +207,6 @@
             }
           } else {
             flipHint?.classList.add("hidden");
-            // Tunggu animasi flip kartu ke-3 selesai (650ms) baru munculkan bacaan
             setTimeout(() => {
               revealReading(html);
             }, 650);
@@ -216,7 +218,6 @@
     modal.classList.remove("hidden");
   }
 
-  // Event utama dari QrisModal
   window.addEventListener("oracle:result", (e: Event) => {
     const { cards, html } = (e as CustomEvent<{
       cards: { name: string; img: string; imgWebp?: string; isReversed?: boolean }[];
@@ -225,7 +226,6 @@
     renderResult(cards, html, false);
   });
 
-  // Auto-restore sesi terakhir dari localStorage jika user refresh
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved) {
@@ -237,7 +237,6 @@
     }
   } catch (_) {}
 
-  // Tombol Ambil Ramalan Baru (bersihkan localStorage)
   restartBtn?.addEventListener("click", () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
