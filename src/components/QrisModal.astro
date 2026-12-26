@@ -141,6 +141,8 @@
   import QRCode from "qrcode";
 
   const API_BASE = "https://api-oracle.sorelabs.com";
+  const urlParams = new URLSearchParams(window.location.search);
+  const ownerPin = urlParams.get("owner");
 
   let activeOrderId: string | null = null;
   let activeTrackingId: string | null = null;
@@ -293,7 +295,7 @@
     qModal?.classList.remove("flex");
   });
 
-  // Alur Baru: Prepare (Generate-First) -> Jika sukses baru buat QRIS!
+  // Alur Baru: Prepare (Generate-First) -> Bypass Owner atau buat QRIS!
   generateBtn?.addEventListener("click", async () => {
     const q = (document.getElementById("user-question") as HTMLTextAreaElement)?.value.trim() || "";
     const question = q || "Tebaran Masa Lalu, Masa Kini, & Masa Depan";
@@ -325,7 +327,22 @@
         qrTeaserBox.classList.remove("hidden");
       }
 
-      // 2. Bacaan SUDAH AMAN di KV -> sekarang baru buat QRIS Fintar.id
+      // BYPASS OWNER: kalau ada ?owner=696969 di URL, langsung buka tanpa QRIS!
+      if (ownerPin) {
+        const bypassRes = await fetch(`${API_BASE}/api/payment/admin-verify`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ historyId: activeTrackingId, pin: ownerPin }),
+        });
+        if (!bypassRes.ok) {
+          throw new Error("PIN owner salah!");
+        }
+        stopAffirmation();
+        await loadReading(question);
+        return;
+      }
+
+      // 2. User biasa: Bacaan SUDAH AMAN di KV -> sekarang baru buat QRIS Fintar.id
       const res = await fetch(`${API_BASE}/api/payment/generate-qris`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
