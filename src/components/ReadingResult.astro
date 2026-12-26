@@ -10,15 +10,16 @@
         </span>
         <h2 class="text-xl sm:text-3xl font-serif font-black text-amber-200">RAMALAN ORACLE KAMU</h2>
         <p id="flip-hint" class="text-[11px] sm:text-xs text-amber-300/80 animate-pulse">
-          ✨ Ketuk masing-masing kartu untuk membukanya
+          ✨ Ketuk ketiga kartu untuk membuka takdirmu (0/3)
         </p>
       </div>
 
       <div id="reading-cards-display" class="grid grid-cols-3 gap-2 sm:gap-4"></div>
 
+      <!-- Disembunyikan sampai semua 3 kartu diketuk & terbuka -->
       <div
         id="reading-ai-output"
-        class="prose-oracle bg-[#090417]/80 border border-purple-500/20 p-4 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 shadow-inner transition-all duration-700"
+        class="hidden prose-oracle bg-[#090417]/80 border border-purple-500/20 p-4 sm:p-7 rounded-2xl sm:rounded-3xl space-y-3 shadow-inner"
       >
         <div class="flex items-center justify-center space-x-2 py-6">
           <div class="w-5 h-5 border-2 border-amber-300 border-t-transparent rounded-full animate-spin"></div>
@@ -29,7 +30,7 @@
       <button
         id="restart-oracle-btn"
         type="button"
-        class="w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-300 via-pink-300 to-amber-400 text-slate-950 font-serif font-black text-xs sm:text-sm hover:scale-[1.02] active:scale-95 transition shadow-[0_0_30px_rgba(251,191,36,0.4)] cursor-pointer"
+        class="hidden w-full py-3.5 sm:py-4 rounded-xl sm:rounded-2xl bg-gradient-to-r from-amber-300 via-pink-300 to-amber-400 text-slate-950 font-serif font-black text-xs sm:text-sm hover:scale-[1.02] active:scale-95 transition shadow-[0_0_30px_rgba(251,191,36,0.4)] cursor-pointer"
       >
         ✨ Ambil Ramalan Baru
       </button>
@@ -69,7 +70,7 @@
   @keyframes oracleFadeUp {
     from {
       opacity: 0;
-      transform: translateY(14px);
+      transform: translateY(18px);
     }
     to {
       opacity: 1;
@@ -84,8 +85,35 @@
   const cardsContainer = document.getElementById("reading-cards-display");
   const outputEl = document.getElementById("reading-ai-output");
   const flipHint = document.getElementById("flip-hint");
+  const restartBtn = document.getElementById("restart-oracle-btn");
 
   let hasCelebrated = false;
+
+  function revealReading(html: string) {
+    if (!outputEl) return;
+    outputEl.innerHTML = html;
+    outputEl.classList.remove("hidden", "oracle-reveal");
+    void outputEl.offsetWidth;
+    outputEl.classList.add("oracle-reveal");
+    restartBtn?.classList.remove("hidden");
+
+    setTimeout(() => {
+      outputEl.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 150);
+
+    if (!hasCelebrated) {
+      hasCelebrated = true;
+      const w = window as unknown as { confetti?: (opts: object) => void };
+      if (typeof w.confetti === "function") {
+        w.confetti({
+          particleCount: 80,
+          spread: 90,
+          origin: { y: 0.5 },
+          colors: ["#fef3c7", "#f472b6", "#c084fc"],
+        });
+      }
+    }
+  }
 
   function renderResult(
     cards: { name: string; img: string; imgWebp?: string; isReversed?: boolean }[],
@@ -97,6 +125,32 @@
     const labels = ["Masa Lalu", "Masa Kini", "Masa Depan"];
     const isLoading = html.includes("animate-spin");
 
+    // Jika sedang loading dari QrisModal, biarkan spinner tampil sebentar
+    if (isLoading) {
+      outputEl.innerHTML = html;
+      outputEl.classList.remove("hidden");
+      restartBtn?.classList.add("hidden");
+      flipHint?.classList.add("hidden");
+      modal.classList.remove("hidden");
+      return;
+    }
+
+    // Jika autoFlip (dari localStorage saat refresh), langsung buka semua
+    if (autoFlip) {
+      outputEl.innerHTML = html;
+      outputEl.classList.remove("hidden");
+      restartBtn?.classList.remove("hidden");
+      flipHint?.classList.add("hidden");
+    } else {
+      // Sembunyikan bacaan & tombol sampai SEMUA kartu diketuk
+      outputEl.classList.add("hidden");
+      restartBtn?.classList.add("hidden");
+      if (flipHint) {
+        flipHint.textContent = `✨ Ketuk ketiga kartu untuk membuka takdirmu (0/${cards.length})`;
+        flipHint.classList.remove("hidden");
+      }
+    }
+
     cardsContainer.innerHTML = cards
       .map((card, i) => {
         const webpFile = card.imgWebp || card.img.replace(/\.(jpg|jpeg|png)$/i, ".webp");
@@ -106,7 +160,7 @@
           <div class="tarot-card-scene w-full aspect-[2/3]">
             <div class="tarot-card-inner ${autoFlip ? "is-flipped" : ""}" data-card-index="${i}">
               <!-- Belakang Kartu -->
-              <div class="tarot-card-face bg-gradient-to-br from-[#1b0e3d] via-[#0d0722] to-[#1e1042] border border-amber-300/40 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.15)]">
+              <div class="tarot-card-face bg-gradient-to-br from-[#1b0e3d] via-[#0d0722] to-[#1e1042] border border-amber-300/40 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.15)] hover:border-amber-300/80 transition">
                 <span class="text-xl sm:text-2xl text-amber-300/80 animate-pulse">✦</span>
                 <span class="text-[8px] sm:text-[9px] font-mono text-purple-300/60 mt-1 tracking-widest uppercase">Ketuk</span>
               </div>
@@ -128,54 +182,38 @@
       })
       .join("");
 
-    // Pasang interaksi flip per kartu
     let flippedCount = autoFlip ? cards.length : 0;
-    if (flipHint) {
-      flipHint.classList.toggle("hidden", autoFlip || isLoading);
-    }
 
-    const cardEls = cardsContainer.querySelectorAll<HTMLElement>(".tarot-card-inner");
-    cardEls.forEach((el) => {
-      el.addEventListener("click", () => {
-        if (el.classList.contains("is-flipped")) return;
-        el.classList.add("is-flipped");
-        navigator.vibrate?.(20);
+    if (!autoFlip) {
+      const cardEls = cardsContainer.querySelectorAll<HTMLElement>(".tarot-card-inner");
+      cardEls.forEach((el) => {
+        el.addEventListener("click", () => {
+          if (el.classList.contains("is-flipped")) return;
+          el.classList.add("is-flipped");
+          navigator.vibrate?.(20);
 
-        const labelEl = el.closest(".flex-col")?.querySelector(".card-label");
-        labelEl?.classList.remove("opacity-0");
-        labelEl?.classList.add("opacity-100");
+          const labelEl = el.closest(".flex-col")?.querySelector(".card-label");
+          labelEl?.classList.remove("opacity-0");
+          labelEl?.classList.add("opacity-100");
 
-        flippedCount++;
-        if (flippedCount >= cards.length) {
-          flipHint?.classList.add("hidden");
-          setTimeout(() => {
-            outputEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          }, 450);
-        }
+          flippedCount++;
+
+          if (flippedCount < cards.length) {
+            if (flipHint) {
+              flipHint.textContent = `✨ Ketuk sisa kartu untuk membuka takdirmu (${flippedCount}/${cards.length})`;
+            }
+          } else {
+            flipHint?.classList.add("hidden");
+            // Tunggu animasi flip kartu ke-3 selesai (650ms) baru munculkan bacaan
+            setTimeout(() => {
+              revealReading(html);
+            }, 650);
+          }
+        });
       });
-    });
-
-    outputEl.innerHTML = html;
-    outputEl.classList.remove("oracle-reveal");
-    if (!isLoading) {
-      void outputEl.offsetWidth;
-      outputEl.classList.add("oracle-reveal");
     }
 
     modal.classList.remove("hidden");
-
-    if (!isLoading && !hasCelebrated) {
-      hasCelebrated = true;
-      const w = window as unknown as { confetti?: (opts: object) => void };
-      if (typeof w.confetti === "function") {
-        w.confetti({
-          particleCount: 80,
-          spread: 90,
-          origin: { y: 0.5 },
-          colors: ["#fef3c7", "#f472b6", "#c084fc"],
-        });
-      }
-    }
   }
 
   // Event utama dari QrisModal
@@ -200,7 +238,7 @@
   } catch (_) {}
 
   // Tombol Ambil Ramalan Baru (bersihkan localStorage)
-  document.getElementById("restart-oracle-btn")?.addEventListener("click", () => {
+  restartBtn?.addEventListener("click", () => {
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (_) {}
