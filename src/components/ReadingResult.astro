@@ -5,10 +5,13 @@
   <div class="min-h-screen flex flex-col items-center justify-start py-6 sm:py-10 px-3 sm:px-4">
     <div class="w-full max-w-2xl space-y-5 sm:space-y-6">
       <div class="text-center space-y-1 sm:space-y-2">
-        <span class="inline-block px-3.5 py-1 rounded-full bg-green-900/40 border border-green-400/30 text-green-300 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase">
+        <span
+          id="res-badge"
+          class="inline-block px-3.5 py-1 rounded-full bg-green-900/40 border border-green-400/30 text-green-300 text-[10px] sm:text-[11px] font-bold tracking-widest uppercase"
+        >
           ✦ Pembayaran Diterima ✦
         </span>
-        <h2 class="text-xl sm:text-3xl font-serif font-black text-amber-200">RAMALAN ORACLE KAMU</h2>
+        <h2 id="res-title" class="text-xl sm:text-3xl font-serif font-black text-amber-200">RAMALAN ORACLE KAMU</h2>
         <p id="flip-hint" class="text-[11px] sm:text-xs text-amber-300/80 animate-pulse">
           ✨ Ketuk ketiga kartu untuk membuka takdirmu (0/3)
         </p>
@@ -23,7 +26,7 @@
       >
         <div class="flex items-center justify-center space-x-2 py-6">
           <div class="w-5 h-5 border-2 border-amber-300 border-t-transparent rounded-full animate-spin"></div>
-          <span class="text-xs sm:text-sm text-purple-300/80">Menghubungkan energi semesta &amp; menguraikan takdir...</span>
+          <span id="res-loading-text" class="text-xs sm:text-sm text-purple-300/80">Menghubungkan energi semesta &amp; menguraikan takdir...</span>
         </div>
       </div>
 
@@ -86,7 +89,63 @@
 </style>
 
 <script>
+  const API_BASE = "https://api-oracle.sorelabs.com";
   const STORAGE_KEY = "tiny_oracle_last_session";
+  const urlParams = new URLSearchParams(window.location.search);
+  const forcedLang = urlParams.get("lang");
+
+  let currentLang: "id" | "en" = forcedLang === "en" ? "en" : "id";
+
+  const RES_I18N = {
+    id: {
+      badge: "✦ Pembayaran Diterima ✦",
+      title: "RAMALAN ORACLE KAMU",
+      loading: "Menghubungkan energi semesta & menguraikan takdir...",
+      restart: "✨ Ambil Ramalan Baru",
+      labels: ["Masa Lalu", "Masa Kini", "Masa Depan"],
+      tap: "Ketuk",
+      reversed: "(Terbalik)",
+      hintStart: (n: number) => `✨ Ketuk ketiga kartu untuk membuka takdirmu (0/${n})`,
+      hintProgress: (c: number, n: number) => `✨ Ketuk sisa kartu untuk membuka takdirmu (${c}/${n})`,
+    },
+    en: {
+      badge: "✦ Payment Confirmed ✦",
+      title: "YOUR ORACLE READING",
+      loading: "Channeling cosmic energy & revealing your path...",
+      restart: "✨ Draw Another Reading",
+      labels: ["Past", "Present", "Future"],
+      tap: "Tap",
+      reversed: "(Reversed)",
+      hintStart: (n: number) => `✨ Tap all three cards to reveal your destiny (0/${n})`,
+      hintProgress: (c: number, n: number) => `✨ Tap the remaining cards to reveal your destiny (${c}/${n})`,
+    },
+  };
+
+  function applyResultLang(lang: "id" | "en") {
+    currentLang = lang;
+    const t = RES_I18N[lang];
+    const badge = document.getElementById("res-badge");
+    const title = document.getElementById("res-title");
+    const loading = document.getElementById("res-loading-text");
+    const restart = document.getElementById("restart-oracle-btn");
+    if (badge) badge.textContent = t.badge;
+    if (title) title.textContent = t.title;
+    if (loading) loading.textContent = t.loading;
+    if (restart) restart.textContent = t.restart;
+  }
+
+  if (forcedLang === "en" || forcedLang === "id") {
+    applyResultLang(forcedLang);
+  } else {
+    applyResultLang("id");
+    fetch(`${API_BASE}/api/region`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.lang === "en") applyResultLang("en");
+      })
+      .catch(() => {});
+  }
+
   const modal = document.getElementById("reading-result-modal");
   const cardsContainer = document.getElementById("reading-cards-display");
   const outputEl = document.getElementById("reading-ai-output");
@@ -128,7 +187,7 @@
   ) {
     if (!modal || !cardsContainer || !outputEl) return;
 
-    const labels = ["Masa Lalu", "Masa Kini", "Masa Depan"];
+    const t = RES_I18N[currentLang];
     const isLoading = html.includes("animate-spin");
 
     if (isLoading) {
@@ -149,7 +208,7 @@
       outputEl.classList.add("hidden");
       restartBtn?.classList.add("hidden");
       if (flipHint) {
-        flipHint.textContent = `✨ Ketuk ketiga kartu untuk membuka takdirmu (0/${cards.length})`;
+        flipHint.textContent = t.hintStart(cards.length);
         flipHint.classList.remove("hidden");
       }
     }
@@ -159,13 +218,13 @@
         const webpFile = card.imgWebp || card.img.replace(/\.(jpg|jpeg|png)$/i, ".webp");
         return `
         <div class="flex flex-col items-center space-y-1 sm:space-y-2">
-          <p class="text-[9px] sm:text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider">${labels[i] || "Kartu"}</p>
+          <p class="text-[9px] sm:text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider">${t.labels[i] || "Card"}</p>
           <div class="tarot-card-scene w-full aspect-[2/3]">
             <div class="tarot-card-inner ${autoFlip ? "is-flipped" : ""}" data-card-index="${i}">
               <!-- Belakang Kartu (Tertutup Rapat) -->
               <div class="tarot-card-face tarot-card-back bg-gradient-to-br from-[#1b0e3d] via-[#0d0722] to-[#1e1042] border border-amber-300/50 flex flex-col items-center justify-center shadow-[0_0_15px_rgba(251,191,36,0.2)] hover:border-amber-300 transition">
                 <span class="text-xl sm:text-2xl text-amber-300/90 animate-pulse">✦</span>
-                <span class="text-[8px] sm:text-[9px] font-mono text-purple-200/70 mt-1 tracking-widest uppercase">Ketuk</span>
+                <span class="text-[8px] sm:text-[9px] font-mono text-purple-200/70 mt-1 tracking-widest uppercase">${t.tap}</span>
               </div>
               <!-- Depan Kartu (Surprise setelah diketuk) -->
               <div class="tarot-card-face tarot-card-front bg-slate-950 border border-amber-300/80 shadow-lg">
@@ -179,7 +238,7 @@
             </div>
           </div>
           <p class="card-label text-[9px] sm:text-[10px] text-purple-200/80 text-center font-medium leading-tight px-0.5 transition-opacity duration-500 ${autoFlip ? "opacity-100" : "opacity-0"}">
-            ${card.name}${card.isReversed ? ' <span class="text-pink-300">(Terbalik)</span>' : ""}
+            ${card.name}${card.isReversed ? ` <span class="text-pink-300">${t.reversed}</span>` : ""}
           </p>
         </div>`;
       })
@@ -203,7 +262,7 @@
 
           if (flippedCount < cards.length) {
             if (flipHint) {
-              flipHint.textContent = `✨ Ketuk sisa kartu untuk membuka takdirmu (${flippedCount}/${cards.length})`;
+              flipHint.textContent = t.hintProgress(flippedCount, cards.length);
             }
           } else {
             flipHint?.classList.add("hidden");
@@ -241,6 +300,6 @@
     try {
       localStorage.removeItem(STORAGE_KEY);
     } catch (_) {}
-    window.location.href = "/";
+    window.location.href = currentLang === "en" ? "/?lang=en" : "/?lang=id";
   });
 </script>
