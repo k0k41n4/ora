@@ -2,13 +2,90 @@
 ---
 
 <header class="relative z-10 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex justify-between items-center border-b border-purple-500/10 shrink-0">
-  <a href="/" class="flex items-center space-x-2 group">
+  <a id="oracle-logo-link" href="/" class="flex items-center space-x-2 group">
     <span class="text-xl sm:text-2xl animate-bounce">✨</span>
     <span class="font-serif font-extrabold text-lg sm:text-2xl tracking-wider bg-gradient-to-r from-pink-200 via-purple-300 to-amber-200 bg-clip-text text-transparent group-hover:brightness-125 transition">
       TINY ORACLE
     </span>
   </a>
-  <span class="text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-widest text-amber-200/90 bg-purple-900/40 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-pink-300/30 shadow-[0_0_15px_rgba(244,114,182,0.15)]">
-    ⭐ Ramalan Mistis
-  </span>
+
+  <div class="flex items-center gap-2 sm:gap-3">
+    <div class="flex items-center bg-purple-950/70 border border-purple-500/30 rounded-full p-0.5 text-[10px] sm:text-[11px] font-mono font-bold">
+      <button
+        id="lang-btn-id"
+        type="button"
+        class="px-2.5 py-1 rounded-full transition cursor-pointer text-purple-300/70 hover:text-amber-200"
+      >
+        ID
+      </button>
+      <button
+        id="lang-btn-en"
+        type="button"
+        class="px-2.5 py-1 rounded-full transition cursor-pointer text-purple-300/70 hover:text-amber-200"
+      >
+        EN
+      </button>
+    </div>
+
+    <span
+      id="header-badge"
+      class="hidden sm:inline-block text-[10px] sm:text-[11px] font-mono font-bold uppercase tracking-widest text-amber-200/90 bg-purple-900/40 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full border border-pink-300/30 shadow-[0_0_15px_rgba(244,114,182,0.15)]"
+    >
+      ⭐ Ramalan Mistis
+    </span>
+  </div>
 </header>
+
+<script>
+  const API_BASE = "https://api-oracle.sorelabs.com";
+  const urlParams = new URLSearchParams(window.location.search);
+  const forcedLang = urlParams.get("lang");
+
+  const btnId = document.getElementById("lang-btn-id");
+  const btnEn = document.getElementById("lang-btn-en");
+  const badge = document.getElementById("header-badge");
+  const logoLink = document.getElementById("oracle-logo-link") as HTMLAnchorElement | null;
+
+  function applyHeaderLang(lang: "id" | "en") {
+    const activeCls = ["bg-amber-300", "text-slate-950"];
+    const idleCls = ["text-purple-300/70"];
+
+    if (lang === "en") {
+      btnEn?.classList.add(...activeCls);
+      btnEn?.classList.remove(...idleCls);
+      btnId?.classList.remove(...activeCls);
+      btnId?.classList.add(...idleCls);
+      if (badge) badge.textContent = "⭐ Mystic Reading";
+      if (logoLink) logoLink.href = "/?lang=en";
+    } else {
+      btnId?.classList.add(...activeCls);
+      btnId?.classList.remove(...idleCls);
+      btnEn?.classList.remove(...activeCls);
+      btnEn?.classList.add(...idleCls);
+      if (badge) badge.textContent = "⭐ Ramalan Mistis";
+      if (logoLink) logoLink.href = "/?lang=id";
+    }
+  }
+
+  function switchLang(lang: "id" | "en") {
+    const params = new URLSearchParams(window.location.search);
+    params.set("lang", lang);
+    window.location.search = params.toString();
+  }
+
+  btnId?.addEventListener("click", () => switchLang("id"));
+  btnEn?.addEventListener("click", () => switchLang("en"));
+
+  // Sync awal: ikuti ?lang=, kalau kosong tanya /api/region
+  if (forcedLang === "en" || forcedLang === "id") {
+    applyHeaderLang(forcedLang);
+  } else {
+    applyHeaderLang("id");
+    fetch(`${API_BASE}/api/region`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => {
+        if (d?.lang === "en") applyHeaderLang("en");
+      })
+      .catch(() => {});
+  }
+</script>
