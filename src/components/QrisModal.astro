@@ -6,14 +6,14 @@
   <div class="min-h-full flex items-center justify-center py-6">
     <div class="bg-[#0d0722] border border-purple-500/30 rounded-2xl sm:rounded-3xl p-5 sm:p-6 w-[94vw] max-w-sm space-y-4 sm:space-y-5 shadow-2xl">
       <div class="text-center space-y-1">
-        <h3 class="text-base sm:text-lg font-serif font-bold text-amber-200">✨ Sampaikan Niat &amp; Pertanyaanmu</h3>
-        <p class="text-xs text-purple-200/60 leading-relaxed">
+        <h3 id="q-modal-title" class="text-base sm:text-lg font-serif font-bold text-amber-200">✨ Sampaikan Niat &amp; Pertanyaanmu</h3>
+        <p id="q-modal-desc" class="text-xs text-purple-200/60 leading-relaxed">
           Fokuskan pikiranmu pada apa yang ingin kamu ketahui (asmara, karier, keuangan, atau batin).
         </p>
       </div>
 
       <div>
-        <label for="user-question" class="text-[11px] sm:text-xs font-bold text-purple-300/80 uppercase tracking-wider block mb-1.5">
+        <label id="q-label" for="user-question" class="text-[11px] sm:text-xs font-bold text-purple-300/80 uppercase tracking-wider block mb-1.5">
           Pertanyaan atau Fokus Hidupmu
         </label>
         <textarea
@@ -25,8 +25,8 @@
       </div>
 
       <div class="flex items-center justify-between bg-[#090417]/80 border border-purple-500/20 rounded-xl sm:rounded-2xl px-4 py-2.5 sm:py-3">
-        <span class="text-xs text-purple-300/70">Biaya Pembacaan</span>
-        <span class="text-base font-black font-serif text-amber-200">Rp 10.000</span>
+        <span id="q-price-label" class="text-xs text-purple-300/70">Biaya Pembacaan</span>
+        <span id="q-price-value" class="text-base font-black font-serif text-amber-200">Rp 10.000</span>
       </div>
 
       <button
@@ -61,61 +61,62 @@
         <p id="affirmation-text" class="text-sm sm:text-base font-serif text-amber-200 transition-opacity duration-500">
           Menyelaraskan energimu...
         </p>
-        <p class="text-[11px] text-purple-300/60 leading-relaxed">
-          Bacaanmu sedang disusun terlebih dahulu. Pembayaran QRIS hanya muncul jika pesan sudah siap.
+        <p id="affirmation-sub" class="text-[11px] text-purple-300/60 leading-relaxed">
+          Bacaanmu sedang disusun terlebih dahulu. Pembayaran hanya muncul jika pesan sudah siap.
         </p>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Modal 2: Tampilan QRIS -->
+<!-- Modal 2: Tampilan Pembayaran (QRIS atau PayPal) -->
 <div id="qr-display-modal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-md z-50 overflow-y-auto p-3 sm:p-4">
   <div class="min-h-full flex items-center justify-center py-6">
     <div class="bg-[#0d0722] border border-amber-300/30 rounded-2xl sm:rounded-3xl p-5 sm:p-6 w-[94vw] max-w-sm space-y-4 sm:space-y-5 shadow-2xl text-center">
       <div class="space-y-1">
-        <h3 class="text-base sm:text-lg font-serif font-bold text-amber-200">✨ Bacaanmu Sudah Siap!</h3>
-        <p class="text-[11px] sm:text-xs text-purple-200/70 leading-relaxed px-1">
+        <h3 id="pay-modal-title" class="text-base sm:text-lg font-serif font-bold text-amber-200">✨ Bacaanmu Sudah Siap!</h3>
+        <p id="pay-modal-desc" class="text-[11px] sm:text-xs text-purple-200/70 leading-relaxed px-1">
           Pindai QRIS untuk membuka pesan lengkapnya secara instan.
         </p>
       </div>
 
       <!-- Teaser 1 Kalimat (Bukti bacaan sudah jadi) -->
       <div id="qr-teaser-box" class="hidden bg-[#090417]/90 border border-amber-300/20 rounded-xl px-3 py-2.5 text-left">
-        <p class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold mb-1">Cuplikan Pesan</p>
+        <p id="qr-teaser-label" class="text-[10px] uppercase tracking-wider text-amber-300/80 font-bold mb-1">Cuplikan Pesan</p>
         <p id="qr-teaser-text" class="text-[11px] text-purple-200/80 italic leading-relaxed line-clamp-2"></p>
       </div>
 
-      <div id="qr-code-container" class="w-48 h-48 sm:w-52 sm:h-52 mx-auto bg-white rounded-2xl flex items-center justify-center p-2 shadow-inner relative group">
-        <img id="qr-code-img" src="" alt="Kode QRIS" class="w-full h-full object-contain hidden" />
-        <span id="qr-placeholder" class="text-[11px] font-mono text-purple-900/70 px-3">Menyiapkan kode QRIS...</span>
-      </div>
+      <!-- BLOK QRIS (Indonesia) -->
+      <div id="qris-section" class="space-y-4">
+        <div id="qr-code-container" class="w-48 h-48 sm:w-52 sm:h-52 mx-auto bg-white rounded-2xl flex items-center justify-center p-2 shadow-inner relative group">
+          <img id="qr-code-img" src="" alt="Kode QRIS" class="w-full h-full object-contain hidden" />
+          <span id="qr-placeholder" class="text-[11px] font-mono text-purple-900/70 px-3">Menyiapkan kode QRIS...</span>
+        </div>
 
-      <div class="w-full space-y-1">
-        <button
-          id="download-qr-btn"
-          type="button"
-          class="w-full py-2.5 bg-purple-900/60 hover:bg-purple-800/80 border border-purple-400/40 text-amber-200 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95"
-        >
-          <span>📥</span>
-          <span>Simpan / Download QRIS untuk Bayar</span>
-        </button>
-      </div>
+        <div class="w-full space-y-1">
+          <button
+            id="download-qr-btn"
+            type="button"
+            class="w-full py-2.5 bg-purple-900/60 hover:bg-purple-800/80 border border-purple-400/40 text-amber-200 font-bold rounded-xl text-xs transition flex items-center justify-center gap-2 cursor-pointer shadow-sm active:scale-95"
+          >
+            <span>📥</span>
+            <span>Simpan / Download QRIS untuk Bayar</span>
+          </button>
+        </div>
 
-      <div class="bg-[#090417]/80 border border-purple-500/20 rounded-xl sm:rounded-2xl px-4 py-2 sm:py-3 space-y-0.5">
-        <p class="text-[11px] text-purple-300/60">Total Pembayaran (Transfer Sesuai Nominal)</p>
-        <p id="qr-amount-display" class="text-base sm:text-lg font-black font-serif text-amber-200">Rp 10.000</p>
-      </div>
+        <div class="bg-[#090417]/80 border border-purple-500/20 rounded-xl sm:rounded-2xl px-4 py-2 sm:py-3 space-y-0.5">
+          <p class="text-[11px] text-purple-300/60">Total Pembayaran (Transfer Sesuai Nominal)</p>
+          <p id="qr-amount-display" class="text-base sm:text-lg font-black font-serif text-amber-200">Rp 10.000</p>
+        </div>
 
-      <div id="qr-timer" class="text-amber-300 font-mono text-xs sm:text-sm font-bold animate-pulse">
-        Berlaku selama <span id="qr-countdown">05:00</span>
-      </div>
+        <div id="qr-timer" class="text-amber-300 font-mono text-xs sm:text-sm font-bold animate-pulse">
+          Berlaku selama <span id="qr-countdown">05:00</span>
+        </div>
 
-      <div id="qr-status" class="text-xs text-purple-300/60 italic">
-        Menunggu pembayaran terdeteksi otomatis...
-      </div>
+        <div id="qr-status" class="text-xs text-purple-300/60 italic">
+          Menunggu pembayaran terdeteksi otomatis...
+        </div>
 
-      <div class="w-full space-y-2 pt-1">
         <button
           id="confirm-pay-btn"
           type="button"
@@ -124,15 +125,29 @@
           <span>🔄</span>
           <span>Saya Sudah Bayar — Cek Status</span>
         </button>
-
-        <button
-          id="cancel-qris-btn"
-          type="button"
-          class="w-full py-1.5 text-xs text-purple-400/60 hover:text-purple-300 transition cursor-pointer"
-        >
-          Batal &amp; Kembali
-        </button>
       </div>
+
+      <!-- BLOK PAYPAL (Internasional) -->
+      <div id="paypal-section" class="hidden space-y-3">
+        <div class="bg-[#090417]/80 border border-purple-500/20 rounded-xl sm:rounded-2xl px-4 py-2.5 space-y-0.5">
+          <p class="text-[11px] text-purple-300/60">Total Payment (One-time Unlock)</p>
+          <p id="paypal-amount-display" class="text-base sm:text-lg font-black font-serif text-amber-200">$1.00 USD</p>
+        </div>
+
+        <div id="paypal-button-container" class="min-h-[48px] w-full"></div>
+
+        <p id="paypal-status" class="text-xs text-purple-300/60 italic">
+          Instant unlock right after PayPal approval.
+        </p>
+      </div>
+
+      <button
+        id="cancel-qris-btn"
+        type="button"
+        class="w-full py-1.5 text-xs text-purple-400/60 hover:text-purple-300 transition cursor-pointer"
+      >
+        Batal &amp; Kembali
+      </button>
     </div>
   </div>
 </div>
@@ -143,6 +158,13 @@
   const API_BASE = "https://api-oracle.sorelabs.com";
   const urlParams = new URLSearchParams(window.location.search);
   const ownerPin = urlParams.get("owner");
+  const forcedLang = urlParams.get("lang"); // ?lang=en atau ?lang=id untuk tes manual
+
+  let currentLang: "id" | "en" = forcedLang === "en" ? "en" : "id";
+  let paymentMethod: "qris" | "paypal" = forcedLang === "en" ? "paypal" : "qris";
+  let paypalClientId: string | null = null;
+  let paypalPrice = 1;
+  let paypalSdkLoaded = false;
 
   let activeOrderId: string | null = null;
   let activeTrackingId: string | null = null;
@@ -154,36 +176,205 @@
   const qModal = document.getElementById("qris-modal");
   const affModal = document.getElementById("affirmation-modal");
   const affText = document.getElementById("affirmation-text");
+  const affSub = document.getElementById("affirmation-sub");
   const qrModal = document.getElementById("qr-display-modal");
+  const qrisSection = document.getElementById("qris-section");
+  const paypalSection = document.getElementById("paypal-section");
   const countdownEl = document.getElementById("qr-countdown");
   const qrImg = document.getElementById("qr-code-img") as HTMLImageElement | null;
   const qrPlaceholder = document.getElementById("qr-placeholder");
   const qrStatus = document.getElementById("qr-status");
+  const paypalStatus = document.getElementById("paypal-status");
   const qrAmountDisplay = document.getElementById("qr-amount-display");
+  const paypalAmountDisplay = document.getElementById("paypal-amount-display");
   const qrTeaserBox = document.getElementById("qr-teaser-box");
+  const qrTeaserLabel = document.getElementById("qr-teaser-label");
   const qrTeaserText = document.getElementById("qr-teaser-text");
   const generateBtn = document.getElementById("generate-qris-btn") as HTMLButtonElement | null;
   const confirmBtn = document.getElementById("confirm-pay-btn") as HTMLButtonElement | null;
 
-  const affirmations = [
-    "Menyelaraskan energimu...",
-    "Menarik 3 kartu takdir...",
-    "Membaca simbol masa lalu, kini, dan depan...",
-    "Menyusun pesan khusus untukmu...",
-  ];
+  const I18N = {
+    id: {
+      qTitle: "✨ Sampaikan Niat & Pertanyaanmu",
+      qDesc: "Fokuskan pikiranmu pada apa yang ingin kamu ketahui (asmara, karier, keuangan, atau batin).",
+      qLabel: "Pertanyaan atau Fokus Hidupmu",
+      qPlaceholder: "Contoh: Bagaimana perkembangan asmaraku dan apa nasihat semesta untukku saat ini?",
+      priceLabel: "Biaya Pembacaan",
+      priceVal: "Rp 10.000",
+      genBtn: "Siapkan Bacaan & Lanjut →",
+      cancelBtn: "Batal & Kembali",
+      affSub: "Bacaanmu sedang disusun terlebih dahulu. Pembayaran hanya muncul jika pesan sudah siap.",
+      payTitle: "✨ Bacaanmu Sudah Siap!",
+      payDescQris: "Pindai QRIS untuk membuka pesan lengkapnya secara instan.",
+      payDescPaypal: "Selesaikan pembayaran via PayPal untuk membuka pesan lengkapmu secara instan.",
+      teaserLabel: "Cuplikan Pesan",
+      affirmations: [
+        "Menyelaraskan energimu...",
+        "Menarik 3 kartu takdir...",
+        "Membaca simbol masa lalu, kini, dan depan...",
+        "Menyusun pesan khusus untukmu...",
+      ],
+    },
+    en: {
+      qTitle: "✨ Set Your Intention & Question",
+      qDesc: "Focus your mind on what you seek clarity on (love, career, finances, or inner path).",
+      qLabel: "Your Question or Life Focus",
+      qPlaceholder: "Example: What is unfolding in my love life and what should I focus on next?",
+      priceLabel: "Reading Fee",
+      priceVal: "$1.00 USD",
+      genBtn: "Prepare My Reading & Continue →",
+      cancelBtn: "Cancel & Go Back",
+      affSub: "Your reading is being prepared first. Checkout only appears once your message is ready.",
+      payTitle: "✨ Your Reading Is Ready!",
+      payDescQris: "Scan QRIS to unlock your full message instantly.",
+      payDescPaypal: "Complete checkout with PayPal to unlock your full reading instantly.",
+      teaserLabel: "Message Preview",
+      affirmations: [
+        "Aligning with your energy...",
+        "Drawing 3 cards of destiny...",
+        "Reading past, present, and future symbols...",
+        "Crafting your personal message...",
+      ],
+    },
+  };
+
+  function applyI18n() {
+    const t = I18N[currentLang];
+    const set = (id: string, val: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    set("q-modal-title", t.qTitle);
+    set("q-modal-desc", t.qDesc);
+    set("q-label", t.qLabel);
+    set("q-price-label", t.priceLabel);
+    set("q-price-value", paymentMethod === "paypal" ? `$${paypalPrice.toFixed(2)} USD` : t.priceVal);
+    set("generate-qris-btn", t.genBtn);
+    set("close-question-modal-btn", t.cancelBtn);
+    set("cancel-qris-btn", t.cancelBtn);
+    set("affirmation-sub", t.affSub);
+    set("pay-modal-title", t.payTitle);
+    set("pay-modal-desc", paymentMethod === "paypal" ? t.payDescPaypal : t.payDescQris);
+    set("qr-teaser-label", t.teaserLabel);
+    const ta = document.getElementById("user-question") as HTMLTextAreaElement | null;
+    if (ta) ta.placeholder = t.qPlaceholder;
+    if (paypalAmountDisplay) paypalAmountDisplay.textContent = `$${paypalPrice.toFixed(2)} USD`;
+  }
+
+  // Ambil konfigurasi region otomatis dari ora-serv
+  async function initRegion() {
+    try {
+      const res = await fetch(`${API_BASE}/api/region`);
+      if (!res.ok) return;
+      const data = await res.json();
+      paypalClientId = data.paypalClientId || null;
+      if (forcedLang === "en") {
+        currentLang = "en";
+        paymentMethod = "paypal";
+        paypalPrice = 1;
+      } else if (forcedLang === "id") {
+        currentLang = "id";
+        paymentMethod = "qris";
+      } else {
+        currentLang = data.lang === "en" ? "en" : "id";
+        paymentMethod = data.paymentMethod === "paypal" ? "paypal" : "qris";
+        paypalPrice = Number(data.price || 1);
+      }
+      applyI18n();
+    } catch (_) {
+      applyI18n();
+    }
+  }
+  initRegion();
+
+  function loadPayPalSdk(clientId: string): Promise<boolean> {
+    if (paypalSdkLoaded && (window as any).paypal) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      const script = document.createElement("script");
+      script.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=USD&intent=capture`;
+      script.onload = () => {
+        paypalSdkLoaded = true;
+        resolve(true);
+      };
+      script.onerror = () => resolve(false);
+      document.head.appendChild(script);
+    });
+  }
+
+  async function renderPayPalButtons(question: string) {
+    const container = document.getElementById("paypal-button-container");
+    if (!container) return;
+    container.innerHTML = "";
+
+    if (!paypalClientId) {
+      if (paypalStatus) paypalStatus.textContent = "PayPal Client ID belum diset di Cloudflare Workers.";
+      return;
+    }
+
+    const ok = await loadPayPalSdk(paypalClientId);
+    if (!ok || !(window as any).paypal) {
+      if (paypalStatus) paypalStatus.textContent = "Failed to load PayPal SDK. Please refresh.";
+      return;
+    }
+
+    (window as any).paypal
+      .Buttons({
+        style: { layout: "vertical", color: "gold", shape: "rect", label: "paypal" },
+        createOrder: async () => {
+          const res = await fetch(`${API_BASE}/api/payment/paypal/create`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderId: activeOrderId,
+              amount: paypalPrice,
+              question,
+              cards: selectedCards,
+              lang: currentLang,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.paypalOrderId) {
+            throw new Error(data.error || "Failed to create PayPal order");
+          }
+          return data.paypalOrderId;
+        },
+        onApprove: async (data: { orderID: string }) => {
+          if (paypalStatus) paypalStatus.textContent = "Confirming payment...";
+          const capRes = await fetch(`${API_BASE}/api/payment/paypal/capture`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              orderId: activeOrderId,
+              paypalOrderId: data.orderID,
+            }),
+          });
+          const capData = await capRes.json();
+          if (capRes.ok && capData.status === "PAID") {
+            await loadReading(question);
+          } else {
+            if (paypalStatus) paypalStatus.textContent = capData.error || "Payment verification failed.";
+          }
+        },
+        onError: () => {
+          if (paypalStatus) paypalStatus.textContent = "PayPal checkout error. Please try again.";
+        },
+      })
+      .render("#paypal-button-container");
+  }
 
   function startAffirmation() {
+    const list = I18N[currentLang].affirmations;
     let idx = 0;
-    if (affText) affText.textContent = affirmations[0];
+    if (affText) affText.textContent = list[0];
     affModal?.classList.remove("hidden");
     affModal?.classList.add("flex");
     if (affirmationInterval) clearInterval(affirmationInterval);
     affirmationInterval = window.setInterval(() => {
-      idx = (idx + 1) % affirmations.length;
+      idx = (idx + 1) % list.length;
       if (affText) {
         affText.style.opacity = "0";
         setTimeout(() => {
-          affText.textContent = affirmations[idx];
+          affText.textContent = list[idx];
           affText.style.opacity = "1";
         }, 250);
       }
@@ -235,11 +426,14 @@
     qrModal?.classList.add("hidden");
     qrModal?.classList.remove("flex");
 
+    const loadingText =
+      currentLang === "en" ? "Unlocking your full message..." : "Membuka pesan lengkapmu...";
+
     window.dispatchEvent(
       new CustomEvent("oracle:result", {
         detail: {
           cards: selectedCards,
-          html: `<div class="flex items-center justify-center space-x-2 py-6"><div class="w-5 h-5 border-2 border-amber-300 border-t-transparent rounded-full animate-spin"></div><span class="text-xs sm:text-sm text-purple-300/80">Membuka pesan lengkapmu...</span></div>`,
+          html: `<div class="flex items-center justify-center space-x-2 py-6"><div class="w-5 h-5 border-2 border-amber-300 border-t-transparent rounded-full animate-spin"></div><span class="text-xs sm:text-sm text-purple-300/80">${loadingText}</span></div>`,
         },
       })
     );
@@ -253,12 +447,12 @@
           question,
           historyId: activeTrackingId,
           orderId: activeOrderId,
+          lang: currentLang,
         }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal memuat ramalan.");
 
-      // Simpan sesi ke localStorage agar tidak hilang saat refresh
       try {
         localStorage.setItem(
           "tiny_oracle_last_session",
@@ -289,16 +483,18 @@
     }
   }
 
-  // Tutup modal pertanyaan
   document.getElementById("close-question-modal-btn")?.addEventListener("click", () => {
     qModal?.classList.add("hidden");
     qModal?.classList.remove("flex");
   });
 
-  // Alur Baru: Prepare (Generate-First) -> Bypass Owner atau buat QRIS!
   generateBtn?.addEventListener("click", async () => {
     const q = (document.getElementById("user-question") as HTMLTextAreaElement)?.value.trim() || "";
-    const question = q || "Tebaran Masa Lalu, Masa Kini, & Masa Depan";
+    const question =
+      q ||
+      (currentLang === "en"
+        ? "Past, Present, and Future 3-Card Spread"
+        : "Tebaran Masa Lalu, Masa Kini, & Masa Depan");
     sessionStorage.setItem("oracle_question", question);
 
     generateBtn.disabled = true;
@@ -307,11 +503,11 @@
     startAffirmation();
 
     try {
-      // 1. Acak 3 kartu & generate bacaan duluan via /api/reading/prepare
+      // 1. Generate-First via /api/reading/prepare
       const prepRes = await fetch(`${API_BASE}/api/reading/prepare`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question }),
+        body: JSON.stringify({ question, lang: currentLang }),
       });
       const prepData = await prepRes.json();
       if (!prepRes.ok) {
@@ -327,22 +523,34 @@
         qrTeaserBox.classList.remove("hidden");
       }
 
-      // BYPASS OWNER: kalau ada ?owner=696969 di URL, langsung buka tanpa QRIS!
+      // Bypass Owner (?owner=696969)
       if (ownerPin) {
         const bypassRes = await fetch(`${API_BASE}/api/payment/admin-verify`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ historyId: activeTrackingId, pin: ownerPin }),
         });
-        if (!bypassRes.ok) {
-          throw new Error("PIN owner salah!");
-        }
+        if (!bypassRes.ok) throw new Error("PIN owner salah!");
         stopAffirmation();
         await loadReading(question);
         return;
       }
 
-      // 2. User biasa: Bacaan SUDAH AMAN di KV -> sekarang baru buat QRIS Fintar.id
+      // 2. Cabang Pembayaran: PayPal (Internasional) vs QRIS (Indonesia)
+      if (paymentMethod === "paypal") {
+        qrisSection?.classList.add("hidden");
+        paypalSection?.classList.remove("hidden");
+        stopAffirmation();
+        qrModal?.classList.remove("hidden");
+        qrModal?.classList.add("flex");
+        await renderPayPalButtons(question);
+        return;
+      }
+
+      // Default Indonesia: Fintar QRIS
+      qrisSection?.classList.remove("hidden");
+      paypalSection?.classList.add("hidden");
+
       const res = await fetch(`${API_BASE}/api/payment/generate-qris`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -356,7 +564,6 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal membuat QRIS.");
 
-      // 3. Render qrString EMV jadi gambar QR tajam
       if (data.qrString && qrImg) {
         const dataUrl = await QRCode.toDataURL(data.qrString, {
           width: 320,
@@ -389,13 +596,15 @@
       stopAffirmation();
       qModal?.classList.remove("hidden");
       qModal?.classList.add("flex");
-      alert("Gagal menyiapkan bacaan: " + (err?.message || "Coba lagi sebentar ya."));
+      alert(
+        (currentLang === "en" ? "Failed to prepare reading: " : "Gagal menyiapkan bacaan: ") +
+          (err?.message || "Please try again.")
+      );
     } finally {
       generateBtn.disabled = false;
     }
   });
 
-  // Download gambar QRIS
   document.getElementById("download-qr-btn")?.addEventListener("click", () => {
     if (!qrImg || !qrImg.src) return;
     const a = document.createElement("a");
@@ -404,14 +613,12 @@
     a.click();
   });
 
-  // Batal pembayaran
   document.getElementById("cancel-qris-btn")?.addEventListener("click", () => {
     clearTimers();
     qrModal?.classList.add("hidden");
     qrModal?.classList.remove("flex");
   });
 
-  // Tombol cek status manual
   confirmBtn?.addEventListener("click", async () => {
     if (!activeTrackingId) return;
     confirmBtn.disabled = true;
